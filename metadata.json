@@ -1,0 +1,5 @@
+{
+  "name": "Núcleo Activo Gym",
+  "description": "A comprehensive gym management system for Núcleo Activo, featuring public booking, client portal for self-management, and an admin dashboard for business analytics and operations.",
+  "requestFramePermissions": []
+}

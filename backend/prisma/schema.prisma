@@ -1,0 +1,91 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = "postgresql://admin:password123@localhost:5433/nucleo_activo"
+}
+
+enum UserRole {
+  CLIENT
+  ADMIN
+}
+
+enum PaymentStatus {
+  PENDING
+  PARTIAL
+  COMPLETE
+}
+
+enum ReservationStatus {
+  CONFIRMED
+  RESCHEDULED
+  CANCELLED
+}
+
+enum Discipline {
+  CROSSFIT
+  YOGA
+  BOXING
+  LIFTING
+}
+
+model User {
+  id            String        @id @default(uuid())
+  email         String        @unique
+  password      String
+  name          String
+  rut           String?       @unique
+  phone         String?
+  role          UserRole      @default(CLIENT)
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+  
+  reservations  Reservation[]
+  
+  @@map("users")
+}
+
+model Class {
+  id            Int              @id @default(autoincrement())
+  name          String
+  instructor    String
+  date          DateTime
+  time          String
+  duration      Int              @default(60) // minutes
+  capacity      Int
+  occupied      Int              @default(0)
+  price         Float
+  minDeposit    Float            // Minimum amount to pay (can be % or fixed)
+  discipline    Discipline
+  image         String?
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+  
+  reservations  Reservation[]
+  
+  @@map("classes")
+}
+
+model Reservation {
+  id              String            @id @default(uuid())
+  userId          String
+  classId         Int
+  amountPaid      Float
+  totalPrice      Float
+  debt            Float             @default(0)
+  paymentStatus   PaymentStatus     @default(PENDING)
+  status          ReservationStatus @default(CONFIRMED)
+  bookingDate     DateTime          @default(now())
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+  
+  user            User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  class           Class             @relation(fields: [classId], references: [id], onDelete: Cascade)
+  
+  @@map("reservations")
+}
